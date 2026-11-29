@@ -8,7 +8,47 @@ class Transition:
     source: str
     symbol: str
     target: str
+#All the data classes needed for regex, so that operations can be performed onto them
+@dataclass(frozen=True, slots=True)
+class EpsilonNode:
+    pass
 
+@dataclass(frozen=True, slots=True)
+class LiteralNode:
+    symbol: str
+
+@dataclass(frozen=True, slots=True)
+class ConcatNode:
+    left: "RegexNode"
+    right: "RegexNode"
+
+@dataclass(frozen=True, slots=True)
+class UnionNode:
+    left: "RegexNode"
+    right: "RegexNode"
+
+@dataclass(frozen=True, slots=True)
+class StarNode:
+    child: "RegexNode"
+
+@dataclass(frozen=True, slots=True)
+class PlusNode:
+    child: "RegexNode"
+
+
+@dataclass(frozen=True, slots=True)
+class OptionalNode:
+    child: "RegexNode"
+
+RegexNode = (
+    EpsilonNode
+    | LiteralNode
+    | ConcatNode
+    | UnionNode
+    | StarNode
+    | PlusNode
+    | OptionalNode
+)
 @dataclass
 class MachineSpec:
     name: str
@@ -23,6 +63,7 @@ class MachineSpec:
 class RegexSpec:
     name: str
     expression: str
+    ast: RegexNode | None = None
     machine_type: str = "REGEX"
 
 Spec = MachineSpec | RegexSpec
