@@ -1,9 +1,9 @@
 from grammar.AutomataParserVisitor import AutomataParserVisitor
 from src.formatter import unescape_string
-from src.models import EPSILON, MachineSpec, RegexSpec, Transition
+from src.models import EPSILON, MachineSpec, RegexSpec, Transition, ConcatNode, EpsilonNode, LiteralNode, OptionalNode, PlusNode, RegexNode, StarNode, UnionNode
 
 class SemanticError(Exception):
-    """Raised when the parsed code is syntactically valid but logically flawed."""
+    #Raised when the parsed code is syntactically valid but logically flawed
     pass
 
 class SemanticAnalyser(AutomataParserVisitor):
