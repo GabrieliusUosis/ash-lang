@@ -110,9 +110,23 @@ class SemanticAnalyser(AutomataParserVisitor):
         regex_name = ctx.ID().getText()
 
         if regex_name in self.machines:
-            raise SemanticError(f"Duplicate declaration: '{regex_name}' already exists.")
+            raise SemanticError(f"Duplicate regex declaration: '{regex_name}' already exists.")
 
-        expr_ctx = ctx.regexExpr()
+        expr_ctx =  ctx.regexExpr()
         regex_expr = expr_ctx.start.getInputStream().getText(expr_ctx.start.start, expr_ctx.stop.stop)
-        self.machines[regex_name] = RegexSpec(name=regex_name, expression=regex_expr)
+        ast = self.visit(expr_ctx)
+        self.machines[regex_name] = RegexSpec(name = regex_name, ast = ast, expression=regex_expr)
         return self.machines[regex_name]
+
+    def visitRegexExpr(self, ctx) -> RegexSpec:
+        if ctx.EPSILON() is not None:
+            return EpsilonNode()
+
+        if ctx.STRING() is not None:
+            value = unescape_string(ctx.STRING().getText())
+            if not value:
+                return EpsilonNode()
+            node: RegexNode = LiteralNode(value[0])
+            for ch in value[1:]:
+                node = ConcatNode(node, LiteralNode(ch))
+            return node
