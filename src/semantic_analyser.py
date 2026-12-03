@@ -130,3 +130,16 @@ class SemanticAnalyser(AutomataParserVisitor):
             for ch in value[1:]:
                 node = ConcatNode(node, LiteralNode(ch))
             return node
+
+        if ctx.ID() is not None:
+            ident = ctx.ID().getText()
+            if ident in self.machines:
+                target = self.machines[ident]
+                if isinstance(target, RegexSpec) and target.ast is not None:
+                    return target.ast
+                raise SemanticError(f"Cannot reference non-regex '{ident}' inside a regex expression.")
+            node: RegexNode = LiteralNode(ident[0])
+            for ch in ident[1:]:
+                node = ConcatNode(node, LiteralNode(ch))
+            return node
+        
