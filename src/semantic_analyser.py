@@ -154,4 +154,7 @@ class SemanticAnalyser(AutomataParserVisitor):
 
         if ctx.QUESTION() is not None:
             return OptionalNode(self.visit(ctx.regexExpr(0)))
+
+        if ctx.PIPE() is not None:
+            return UnionNode(self.visit(ctx.regexExpr(0)), self.visit(ctx.regexExpr(1)))
         
