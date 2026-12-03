@@ -335,7 +335,7 @@ def test_cross_type_duplicate_name_rejection():
     dfa SharedName { states: q0 start: q0 }
     regex SharedName = a*
     """
-    with pytest.raises(SemanticError, match="Duplicate declaration: 'SharedName'"):
+    with pytest.raises(SemanticError, match="Duplicate regex declaration: 'SharedName'"):
         SemanticAnalyser().visit(get_parse_tree(code_dfa_regex))
 
     code_regex_dfa = """
