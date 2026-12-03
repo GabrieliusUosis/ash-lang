@@ -118,7 +118,7 @@ class SemanticAnalyser(AutomataParserVisitor):
         self.machines[regex_name] = RegexSpec(name = regex_name, ast = ast, expression=regex_expr)
         return self.machines[regex_name]
 
-    def visitRegexExpr(self, ctx) -> RegexSpec:
+    def visitRegexExpr(self, ctx) -> RegexNode:
         if ctx.EPSILON() is not None:
             return EpsilonNode()
 
