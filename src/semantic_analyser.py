@@ -145,4 +145,13 @@ class SemanticAnalyser(AutomataParserVisitor):
 
         if ctx.LPAREN() is not None:
             return self.visit(ctx.regexExpr(0))
+
+        if ctx.STAR() is not None:
+            return StarNode(self.visit(ctx.regexExpr(0)))
+
+        if ctx.PLUS() is not None:
+            return PlusNode(self.visit(ctx.regexExpr(0)))
+
+        if ctx.QUESTION() is not None:
+            return OptionalNode(self.visit(ctx.regexExpr(0)))
         
