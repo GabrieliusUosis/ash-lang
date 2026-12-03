@@ -157,4 +157,9 @@ class SemanticAnalyser(AutomataParserVisitor):
 
         if ctx.PIPE() is not None:
             return UnionNode(self.visit(ctx.regexExpr(0)), self.visit(ctx.regexExpr(1)))
+
+        if len(ctx.regexExpr()) == 2:
+            return ConcatNode(self.visit(ctx.regexExpr(0)), self.visit(ctx.regexExpr(1)))
+
+        raise SemanticError(f"Unsupported regex expression: '{ctx.getText()}'")
         
