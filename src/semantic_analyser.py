@@ -142,4 +142,7 @@ class SemanticAnalyser(AutomataParserVisitor):
             for ch in ident[1:]:
                 node = ConcatNode(node, LiteralNode(ch))
             return node
+
+        if ctx.LPAREN() is not None:
+            return self.visit(ctx.regexExpr(0))
         
