@@ -3,7 +3,17 @@ from antlr4 import CommonTokenStream, InputStream
 from grammar.AutomataLexer import AutomataLexer
 from grammar.AutomataParser import AutomataParser
 from src.formatter import format_machine
-from src.models import EPSILON, Transition
+from src.models import (
+    ConcatNode,
+    EPSILON,
+    EpsilonNode,
+    LiteralNode,
+    OptionalNode,
+    PlusNode,
+    StarNode,
+    Transition,
+    UnionNode,
+)
 from src.semantic_analyser import SemanticAnalyser, SemanticError
 from tests.conftest import get_parse_tree
 
@@ -570,3 +580,54 @@ def test_regex_preserves_original_whitespace():
     analyzer = SemanticAnalyser()
     analyzer.visit(get_parse_tree(code))
     assert analyzer.machines["HasOddOnes"].expression == r'("0"* "1")+ | \e'
+
+def test_regex_ast_literals_epsilon_and_multichar_string():
+    code = r"""
+    regex R_Eps = \e
+    regex R_EmptyStr = ""
+    regex R_Single = "a"
+    regex R_Multi = "ab"
+    """
+    analyzer = SemanticAnalyser()
+    analyzer.visit(get_parse_tree(code))
+    assert analyzer.machines["R_Eps"].ast == EpsilonNode()
+    assert analyzer.machines["R_EmptyStr"].ast == EpsilonNode()
+    assert analyzer.machines["R_Single"].ast == LiteralNode("a")
+    assert analyzer.machines["R_Multi"].ast == ConcatNode(LiteralNode("a"), LiteralNode("b"))
+
+def test_regex_ast_operator_precedence():
+    analyzer = SemanticAnalyser()
+    analyzer.visit(get_parse_tree("regex R = a | b c*"))
+    expected = UnionNode(
+        LiteralNode("a"),
+        ConcatNode(LiteralNode("b"), StarNode(LiteralNode("c"))),
+    )
+    assert analyzer.machines["R"].ast == expected
+
+def test_regex_ast_brackets_and_quantifiers():
+    analyzer = SemanticAnalyser()
+    analyzer.visit(get_parse_tree('regex R = ("0" | "1")+ "0"?'))
+    expected = ConcatNode(
+        PlusNode(UnionNode(LiteralNode("0"), LiteralNode("1"))),
+        OptionalNode(LiteralNode("0")),
+    )
+    assert analyzer.machines["R"].ast == expected
+
+def test_regex_ast_composition_references_previous_regex():
+    code = """
+    regex Bit = "0" | "1"
+    regex TwoBits = Bit Bit
+    """
+    analyzer = SemanticAnalyser()
+    analyzer.visit(get_parse_tree(code))
+    bit_ast = UnionNode(LiteralNode("0"), LiteralNode("1"))
+    assert analyzer.machines["Bit"].ast == bit_ast
+    assert analyzer.machines["TwoBits"].ast == ConcatNode(bit_ast, bit_ast)
+
+def test_regex_ast_rejects_referencing_non_regex_machine():
+    code = """
+    dfa M1 { states: q0 start: q0 }
+    regex BadRef = M1
+    """
+    with pytest.raises(SemanticError, match="Cannot reference non-regex 'M1'"):
+        SemanticAnalyser().visit(get_parse_tree(code))
