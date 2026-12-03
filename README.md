@@ -58,3 +58,9 @@ pytest -v
 ```
 
 For the full grammar and CLI specification, see [SYNTAX.md](SYNTAX.md).
+
+---
+
+## License
+
+This project is currently **All Rights Reserved** (see [LICENSE](LICENSE)) to protect the work while it is actively being developed for my Final Year Project. The license will be updated in the future once the project is complete.
